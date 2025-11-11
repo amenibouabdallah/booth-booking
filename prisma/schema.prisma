@@ -1,0 +1,49 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("MONGODB_URI")
+}
+
+model Entreprise {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String   @unique
+  email     String   @unique
+  password  String
+  phone     String?
+  address   String?
+  allowedBoothWidth Float?   // The booth width this enterprise is allowed to book
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  booking   Booking?
+}
+
+model Booth {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  code      String   @unique
+  line      Int      // 1 or 2
+  position  Float    // Position from left in meters
+  width     Float    // Width of booth in meters
+  isCenter  Boolean  @default(false) // Is this the 15m center booth
+  createdAt DateTime @default(now())
+
+  booking   Booking?
+}
+
+model Booking {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  entrepriseId  String   @unique @db.ObjectId
+  boothId       String   @unique @db.ObjectId
+  status        String   @default("confirmed") // confirmed, cancelled
+  bookedAt      DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  entreprise    Entreprise @relation(fields: [entrepriseId], references: [id], onDelete: Cascade)
+  booth         Booth      @relation(fields: [boothId], references: [id], onDelete: Cascade)
+}
